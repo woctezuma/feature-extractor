@@ -1,7 +1,7 @@
 import argparse
 
 
-def get_parser():
+def get_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--output_dir",
@@ -14,6 +14,12 @@ def get_parser():
         type=str,
         default="images",
         help="The path to the input folder where images are stored.",
+    )
+    parser.add_argument(
+        "--device",
+        type=str,
+        default=None,
+        help="The device to run the model on, e.g. 'cuda', 'cuda:0', or 'cpu'. Defaults to CUDA if available, else CPU.",
     )
     parser.add_argument("--batch_size", type=int, default=256, help="Batch size.")
     parser.add_argument(

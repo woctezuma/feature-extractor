@@ -1,6 +1,7 @@
 import functools
 import logging
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 from PIL import ImageFile
@@ -10,7 +11,7 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 
 @functools.lru_cache
-def get_image_paths(path):
+def get_image_paths(path: str | Path) -> list[str]:
     logging.info(f"Resolving files in: {path}")
     paths = []
     for _dirpath, _dirnames, filenames in os.walk(path):
@@ -21,7 +22,12 @@ def get_image_paths(path):
 class ImageFolder:
     """An image folder dataset without classes"""
 
-    def __init__(self, path, transform=None, loader=default_loader):
+    def __init__(
+        self,
+        path: str | Path,
+        transform: Callable | None = None,
+        loader: Callable = default_loader,
+    ):
         self.samples = get_image_paths(path)
         self.loader = loader
         self.transform = transform
@@ -33,5 +39,5 @@ class ImageFolder:
             return self.transform(img)
         return img
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.samples)

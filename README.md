@@ -13,12 +13,15 @@ pip install -r requirements.txt
 
 ## Usage
 
+Supported image formats are those recognized by `torchvision.datasets.folder.is_image_file`: `.jpg`, `.jpeg`, `.png`, `.ppm`, `.bmp`, `.pgm`, `.tif`, `.tiff`, and `.webp`.
+
 Given a Github repository which includes `hubconf.py`, run:
 ```bash
 !python extract_fts.py \
  --data_dir images --batch_size 256 \
  --resize_size 256 --keep_ratio --crop_size 224 \
  --model_repo "facebookresearch/dinov2" --model_name dinov2_vits14 \
+ --device cuda \
  --output_dir features \
  --torch_features fts.pth \
  --numpy_features fts.npy \
@@ -29,6 +32,17 @@ The following files will be saved in the `--output_dir` folder:
 - `fts.pth`: the features (as `torch.float32`) in a PyTorch file,
 - `fts.npy`: the features (as `np.float16`) in a NumPy file, 
 - `img_list.json`: the list of image paths corresponding to the features.
+
+Use `--device` to select the computation device (e.g. `cuda`, `cuda:0`, or `cpu`). If omitted, CUDA is used when available, otherwise CPU.
+
+## Development
+
+Install development dependencies and run the test suite:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest tests/ -v
+```
 
 ## Example
 
