@@ -4,23 +4,27 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
+from collections.abc import Callable
+from pathlib import Path
+
+import torch
 from torch.utils.data import DataLoader
 
 from src.image_folder import ImageFolder
 
 
-def collate_fn(batch):
-    """Collate function for data loader. Allows to have img of different size"""
-    return batch
+def collate_fn(batch: list) -> torch.Tensor:
+    """Collate function for data loader. Stacks images into a single tensor."""
+    return torch.stack(batch)
 
 
 def get_dataloader(
-    data_dir,
-    transform,
-    batch_size=128,
-    num_workers=2,
-    collate_fn=collate_fn,
-):
+    data_dir: str | Path,
+    transform: Callable,
+    batch_size: int = 128,
+    num_workers: int = 2,
+    collate_fn: Callable = collate_fn,
+) -> DataLoader:
     """Get dataloader for the images in the data_dir."""
     dataset = ImageFolder(data_dir, transform=transform)
     dataloader = DataLoader(
