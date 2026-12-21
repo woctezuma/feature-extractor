@@ -1,6 +1,22 @@
 import argparse
 
 
+def parse_batch_size(value: str) -> int | str:
+    if value == "auto":
+        return value
+    try:
+        batch_size = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"Invalid batch size: {value!r}. Expected a positive integer or 'auto'."
+        )
+    if batch_size <= 0:
+        raise argparse.ArgumentTypeError(
+            f"Invalid batch size: {value!r}. Expected a positive integer or 'auto'."
+        )
+    return batch_size
+
+
 def get_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -21,7 +37,12 @@ def get_parser() -> argparse.ArgumentParser:
         default=None,
         help="The device to run the model on, e.g. 'cuda', 'cuda:0', or 'cpu'. Defaults to CUDA if available, else CPU.",
     )
-    parser.add_argument("--batch_size", type=int, default=256, help="Batch size.")
+    parser.add_argument(
+        "--batch_size",
+        type=parse_batch_size,
+        default=256,
+        help="Batch size, or 'auto' to pick the largest batch fitting in device memory.",
+    )
     parser.add_argument(
         "--model_repo",
         type=str,
@@ -68,6 +89,22 @@ def get_parser() -> argparse.ArgumentParser:
         type=str,
         default="img_list.json",
         help="An output file with the list of image paths corresponding to the features.",
+    )
+    parser.add_argument(
+        "--npz_features",
+        type=str,
+        default="fts.npz",
+        help="An output file consolidating features, image paths, and extraction metadata in NumPy NPZ format. Empty string disables it.",
+    )
+    parser.add_argument(
+        "--checkpoint",
+        action="store_true",
+        help="Whether to save a checkpoint after each batch in the output folder, so an interrupted extraction can resume.",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Whether to resume from the checkpoint in the output folder if it exists. Implies --checkpoint.",
     )
     parser.add_argument(
         "-v",
