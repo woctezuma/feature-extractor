@@ -31,9 +31,14 @@ Given a Github repository which includes `hubconf.py`, run:
 The following files will be saved in the `--output_dir` folder: 
 - `fts.pth`: the features (as `torch.float32`) in a PyTorch file,
 - `fts.npy`: the features (as `np.float16`) in a NumPy file, 
-- `img_list.json`: the list of image paths corresponding to the features.
+- `img_list.json`: the list of image paths corresponding to the features,
+- `fts.npz`: a consolidated NumPy file with the features (as `np.float16`), the image paths, and the extraction metadata (model, image sizes, batch size). Set `--npz_features ""` to disable it.
 
 Use `--device` to select the computation device (e.g. `cuda`, `cuda:0`, or `cpu`). If omitted, CUDA is used when available, otherwise CPU.
+
+Use `--batch_size auto` to pick the largest batch size fitting in device memory, based on a probe forward pass. On CPU, it falls back to a batch size of 64.
+
+For long extractions, use `--checkpoint` to save the extraction state after each batch in `--output_dir/checkpoint.pth`. If the run is interrupted, relaunch it with `--resume` to skip the batches already extracted; the checkpoint is deleted once the output files are saved.
 
 ## Development
 
